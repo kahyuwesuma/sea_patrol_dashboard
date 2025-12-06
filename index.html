@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maritime Patrol Statistics Dashboard - YLBKD/GC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl shadow-xl p-8 mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">Maritime Patrol Statistics</h1>
+                    <p class="text-blue-100 text-lg">YLBKD/GC - Yayasan Laut Biru Kepulauan Derawan / Global Conservation</p>
+                </div>
+                <button onclick="exportData()" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Period Comparison Header -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+            <div class="flex items-center justify-center gap-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-blue-600 rounded"></div>
+                    <span class="font-semibold text-gray-700">2024 (Jan-Nov)</span>
+                </div>
+                <div class="text-gray-400">vs</div>
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-emerald-600 rounded"></div>
+                    <span class="font-semibold text-gray-700">2025 (Jan-Nov)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric 1: Total Patrol Distance -->
+        <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 p-4 rounded-xl">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Total Patrol Distance</h2>
+                        <p class="text-gray-500 mt-1">Cumulative distance covered during patrol operations</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border-2 border-blue-200">
+                    <div class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">2024 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-blue-900 mb-1">6,500.99</div>
+                    <div class="text-blue-700 font-medium">kilometers</div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-6 border-2 border-emerald-200">
+                    <div class="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">2025 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-emerald-900 mb-1">5,470.38</div>
+                    <div class="text-emerald-700 font-medium">kilometers</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-center justify-between bg-red-50 rounded-lg p-4 border border-red-200">
+                <span class="text-gray-700 font-medium">Change:</span>
+                <span class="text-red-700 font-bold text-lg">-15.85% (-1,030.61 km)</span>
+            </div>
+            
+            <div class="mt-6" style="height: 250px;">
+                <canvas id="distanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Metric 2: Patrol Days -->
+        <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 p-4 rounded-xl">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Patrol Days</h2>
+                        <p class="text-gray-500 mt-1">Number of active patrol days in operation</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border-2 border-blue-200">
+                    <div class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">2024 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-blue-900 mb-1">75</div>
+                    <div class="text-blue-700 font-medium">days</div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-6 border-2 border-emerald-200">
+                    <div class="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">2025 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-emerald-900 mb-1">59</div>
+                    <div class="text-emerald-700 font-medium">days</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-center justify-between bg-red-50 rounded-lg p-4 border border-red-200">
+                <span class="text-gray-700 font-medium">Change:</span>
+                <span class="text-red-700 font-bold text-lg">-21.33% (-16 days)</span>
+            </div>
+            
+            <div class="mt-6" style="height: 250px;">
+                <canvas id="daysChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Metric 3: Average km per day -->
+        <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 p-4 rounded-xl">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Average km per Patrol Day</h2>
+                        <p class="text-gray-500 mt-1">Efficiency metric showing distance covered per day</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border-2 border-blue-200">
+                    <div class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">2024 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-blue-900 mb-1">~86.6</div>
+                    <div class="text-blue-700 font-medium">km/day</div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-6 border-2 border-emerald-200">
+                    <div class="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">2025 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-emerald-900 mb-1">&gt;50</div>
+                    <div class="text-emerald-700 font-medium">km/day</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 bg-blue-50 rounded-lg p-6 border border-blue-200">
+                <div class="flex items-start gap-4">
+                    <svg class="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <p class="text-gray-700 font-medium mb-2">Performance Analysis</p>
+                        <p class="text-gray-600 text-sm">2024 averaged approximately 86.6 km per patrol day across 11 months of operations. 2025 data indicates performance exceeding 50 km/day threshold, demonstrating sustained operational capability.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric 4: Operational Months -->
+        <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 p-4 rounded-xl">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Operational Months</h2>
+                        <p class="text-gray-500 mt-1">Number of months with active patrol operations</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border-2 border-blue-200">
+                    <div class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-2">2024 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-blue-900 mb-1">11</div>
+                    <div class="text-blue-700 font-medium">months</div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-6 border-2 border-emerald-200">
+                    <div class="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-2">2025 (Jan-Nov)</div>
+                    <div class="text-5xl font-bold text-emerald-900 mb-1">9</div>
+                    <div class="text-emerald-700 font-medium">months</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex items-center justify-between bg-red-50 rounded-lg p-4 border border-red-200">
+                <span class="text-gray-700 font-medium">Change:</span>
+                <span class="text-red-700 font-bold text-lg">-18.18% (-2 months)</span>
+            </div>
+            
+            <div class="mt-6" style="height: 250px;">
+                <canvas id="monthsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl shadow-sm p-8 border-2 border-amber-200">
+            <div class="flex items-center gap-3 mb-6">
+                <svg class="w-7 h-7 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+                <h2 class="text-2xl font-bold text-gray-900">Key Insights</h2>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-lg p-5 text-center border border-amber-200">
+                    <div class="text-sm text-gray-600 font-semibold mb-2">Combined Total</div>
+                    <div class="text-3xl font-bold text-gray-900">11,971.37</div>
+                    <div class="text-sm text-gray-500 mt-1">kilometers</div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-5 text-center border border-amber-200">
+                    <div class="text-sm text-gray-600 font-semibold mb-2">Total Days</div>
+                    <div class="text-3xl font-bold text-gray-900">134</div>
+                    <div class="text-sm text-gray-500 mt-1">days</div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-5 text-center border border-amber-200">
+                    <div class="text-sm text-gray-600 font-semibold mb-2">Overall Average</div>
+                    <div class="text-3xl font-bold text-gray-900">~89.34</div>
+                    <div class="text-sm text-gray-500 mt-1">km/day</div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-5 text-center border border-amber-200">
+                    <div class="text-sm text-gray-600 font-semibold mb-2">2024 Efficiency</div>
+                    <div class="text-3xl font-bold text-gray-900">~86.6</div>
+                    <div class="text-sm text-gray-500 mt-1">km/day</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            <p>Maritime Patrol Statistics Dashboard © 2024-2025 YLBKD/GC</p>
+        </div>
+    </div>
+
+    <script>
+        var chartConfig = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                    titleFont: { size: 14, weight: 'bold' },
+                    bodyFont: { size: 13 }
+                }
+            }
+        };
+
+        window.addEventListener('load', function() {
+            new Chart(document.getElementById('distanceChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['2024 (Jan-Nov)', '2025 (Jan-Nov)'],
+                    datasets: [{
+                        data: [6500.99, 5470.38],
+                        backgroundColor: ['#2563eb', '#059669'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    ...chartConfig,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: function(value) { return value + ' km'; } }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('daysChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['2024: 75 days', '2025: 59 days'],
+                    datasets: [{
+                        data: [75, 59],
+                        backgroundColor: ['#2563eb', '#059669'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...chartConfig,
+                    plugins: {
+                        ...chartConfig.plugins,
+                        legend: { display: true, position: 'bottom' }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('monthsChart').getContext('2d'), {
+                type: 'polarArea',
+                data: {
+                    labels: ['2024: 11 months', '2025: 9 months'],
+                    datasets: [{
+                        data: [11, 9],
+                        backgroundColor: ['rgba(37, 99, 235, 0.7)', 'rgba(5, 150, 105, 0.7)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...chartConfig,
+                    plugins: {
+                        ...chartConfig.plugins,
+                        legend: { display: true, position: 'bottom' }
+                    }
+                }
+            });
+        });
+
+        function exportData() {
+            var csv = 'Metric,2024 (Jan-Nov),2025 (Jan-Nov),Change\n';
+            csv += 'Total Patrol Distance,6500.99 km,5470.38 km,-15.85%\n';
+            csv += 'Patrol Days,75 days,59 days,-21.33%\n';
+            csv += 'Average km per Day,~86.6 km/day,>50 km/day,N/A\n';
+            csv += 'Operational Months,11 months,9 months,-18.18%\n';
+            csv += '\nSUMMARY\n';
+            csv += 'Combined Total Distance,11971.37 km\n';
+            csv += 'Total Patrol Days,134 days\n';
+            csv += '2024 Average Efficiency,~86.6 km/day\n';
+
+            var blob = new Blob([csv], { type: 'text/csv' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'ylbkd_patrol_statistics.csv';
+            link.click();
+        }
+    </script>
+</body>
+</html>
